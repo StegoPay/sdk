@@ -1,6 +1,6 @@
 # StegoPay SDK
 
-Open-source SDKs for [StegoPay](#): crypto checkout where **you keep the keys**. Payments go straight to
+Open-source SDKs for [StegoPay](https://stegopay.com): crypto checkout where **you keep the keys**. Payments go straight to
 wallets only you control; StegoPay never holds your money, so it can't freeze it.
 
 | Package | What it does |
@@ -8,9 +8,12 @@ wallets only you control; StegoPay never holds your money, so it can't freeze it
 | [`@stegopay/node`](packages/node) | Server: create payments, verify webhooks. Node 18+, Bun, Deno, edge, Workers. |
 | [`@stegopay/checkout`](packages/checkout) | Browser: show checkout as an **overlay** or **inline** on your page. 4.5 KB, no deps. |
 | [`@stegopay/react`](packages/react) | React hook and component for the above. |
+| [`@stegopay/nextjs`](packages/nextjs) | Next.js App Router (and Hono, Remix, SvelteKit, Workers): `Checkout` and `Webhooks` route handlers. |
+| [`@stegopay/express`](packages/express) | Express 4/5: the same `Checkout` and `Webhooks` handlers. |
 | [`stegopay`](python) (PyPI) | Python: create payments, verify webhooks. No deps. |
 
-Setting up with an AI coding agent? Point it at `<your StegoPay API URL>/agent.md`.
+Setting up with an AI coding agent? Point it at `https://api.stegopay.com/agent.md`, or install the
+[Claude Code plugin](https://github.com/StegoPay/agent-plugin).
 
 ## 1. Create a payment (server)
 
@@ -63,7 +66,12 @@ export async function POST(req: Request) {
 }
 ```
 
-Use the **raw** body (`req.text()`, `express.raw()`, `request.get_data()`), not parsed JSON.
+Use the **raw** body (`req.text()`, `express.raw()`, `request.get_data()`), not parsed JSON. Or let
+`@stegopay/nextjs` / `@stegopay/express` do this for you:
+
+```ts
+export const POST = Webhooks({ onPaymentPaid: (e) => markOrderPaid(e.data.order_id) });
+```
 
 **Only the webhook proves payment.** `onPaid` and the `success_url` redirect run in the customer's browser
 and can be faked; use them to update the screen, never to ship an order.

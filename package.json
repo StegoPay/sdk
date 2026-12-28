@@ -1,7 +1,7 @@
 {
   "name": "stegopay-sdk",
   "private": true,
-  "workspaces": ["packages/node", "packages/checkout", "packages/react"],
+  "workspaces": ["packages/node", "packages/checkout", "packages/react", "packages/nextjs", "packages/express"],
   "scripts": {
     "build": "npm run build --workspaces",
     "test": "npm run build && npm test --workspaces"

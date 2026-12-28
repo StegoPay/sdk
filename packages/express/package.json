@@ -1,0 +1,51 @@
+{
+  "name": "@stegopay/express",
+  "version": "0.1.0",
+  "description": "StegoPay checkout and webhook handlers for Express (4 and 5) and Connect-style Node servers.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/StegoPay/sdk.git",
+    "directory": "packages/express"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "sideEffects": false,
+  "keywords": [
+    "express",
+    "crypto",
+    "payments",
+    "checkout",
+    "webhooks",
+    "usdt",
+    "usdc",
+    "stegopay"
+  ],
+  "dependencies": {
+    "@stegopay/node": "^0.1.0"
+  },
+  "scripts": {
+    "build": "tsc -p .",
+    "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "express": "^5.1.0",
+    "@types/express": "^5.0.0"
+  }
+}
