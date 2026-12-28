@@ -65,3 +65,9 @@ test("needs a key and a base URL; no domain is assumed", () => {
   assert.throws(() => new StegoPay({ baseUrl: "https://x" }), /apiKey/);
   assert.throws(() => new StegoPay({ apiKey: "k" }), /baseUrl/);
 });
+
+test("errors also carry the engine's {error} message for bad requests", async () => {
+  const { f } = fakeFetch(() => [400, { error: "unknown asset" }]);
+  const sp = new StegoPay({ apiKey: "stego_test_abc", baseUrl: "https://api.example.com", fetch: f });
+  await assert.rejects(sp.payments.create({ amount_usd: "1.00" }), (e) => e.status === 400 && e.message === "unknown asset");
+});

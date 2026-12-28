@@ -1,6 +1,6 @@
 {
   "name": "@stegopay/node",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "StegoPay server SDK: create crypto checkouts and verify webhooks. Node, Bun, Deno, edge and Workers.",
   "license": "MIT",
   "repository": { "type": "git", "url": "git+https://github.com/StegoPay/sdk.git", "directory": "packages/node" },

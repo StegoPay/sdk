@@ -5,7 +5,7 @@
  * `fetch` and WebCrypto. Never use it in a browser: it needs your secret API key.
  */
 
-export const VERSION = "0.1.0";
+export const VERSION = "0.1.1";
 
 export type PaymentStatus =
   | "open" | "pending" | "confirming" | "underpaid_pending" | "underpaid" | "paid" | "paid_late" | "expired";
@@ -144,8 +144,9 @@ export class StegoPay {
     let json: unknown = undefined;
     try { json = text ? JSON.parse(text) : undefined; } catch { /* not JSON */ }
     if (!res.ok) {
-      const detail = (json as { detail?: unknown } | undefined)?.detail;
-      throw new StegoPayError(typeof detail === "string" ? detail : `HTTP ${res.status}`, res.status, json ?? text);
+      const { detail, error } = (json ?? {}) as { detail?: unknown; error?: unknown };
+      const msg = typeof detail === "string" ? detail : typeof error === "string" ? error : `HTTP ${res.status}`;
+      throw new StegoPayError(msg, res.status, json ?? text);
     }
     return json as T;
   }
