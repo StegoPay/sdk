@@ -1,0 +1,19 @@
+{
+  "name": "@stegopay/checkout",
+  "version": "0.1.0",
+  "description": "Show a StegoPay crypto checkout on your page as an overlay or inline. No dependencies.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "unpkg": "./dist/stegopay-checkout.js",
+  "jsdelivr": "./dist/stegopay-checkout.js",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "files": ["dist"],
+  "sideEffects": false,
+  "keywords": ["crypto", "checkout", "overlay", "embed", "payments", "stegopay"],
+  "scripts": {
+    "build": "tsc -p . && esbuild src/index.ts --bundle --minify --format=iife --global-name=StegoPay --target=es2018 --outfile=dist/stegopay-checkout.js",
+    "test": "node --test test/*.test.mjs"
+  }
+}

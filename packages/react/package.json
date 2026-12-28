@@ -1,0 +1,16 @@
+{
+  "name": "@stegopay/react",
+  "version": "0.1.0",
+  "description": "React hook and component for StegoPay crypto checkout (overlay and inline).",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "files": ["dist"],
+  "sideEffects": false,
+  "peerDependencies": { "react": ">=18" },
+  "dependencies": { "@stegopay/checkout": "^0.1.0" },
+  "devDependencies": { "@types/react": "^19.0.0", "react": "^19.0.0" },
+  "scripts": { "build": "tsc -p .", "test": "node -e \"import('./dist/index.js').then(m=>{if(typeof m.useStegoPayCheckout!=='function'||typeof m.StegoPayCheckout!=='function')process.exit(1);console.log('exports ok')})\"" }
+}

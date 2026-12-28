@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StegoPay checkout example</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; color: #0f2e2d; }
+  button { font: inherit; padding: 10px 16px; border-radius: 10px; border: 0; background: #154744; color: #fff; cursor: pointer; margin-right: 8px; }
+  #inline { margin-top: 24px; border: 1px dashed #8fb8b1; border-radius: 14px; overflow: hidden; }
+  #log { background: #eef5f3; padding: 10px; border-radius: 8px; font: 13px ui-monospace, monospace; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>Example shop</h1>
+<p>In a real app, your server creates the payment and returns <code>checkout_url</code>. Here, pass it as <code>?url=</code>.</p>
+<button id="overlay">Pay with crypto (overlay)</button>
+<button id="mount">Show inline</button>
+<div id="inline"></div>
+<h3>Events (for your UI only; mark orders paid from the webhook)</h3>
+<div id="log"></div>
+<script src="../packages/checkout/dist/stegopay-checkout.js"></script>
+<script>
+  const url = new URLSearchParams(location.search).get("url");
+  const log = (s) => { document.getElementById("log").textContent += s + "\n"; };
+  const cb = { onStatus: (s) => log("status: " + s), onPaid: (id) => log("PAID " + id), onClose: () => log("closed") };
+  document.getElementById("overlay").onclick = () => StegoPay.openCheckout(url, cb);
+  document.getElementById("mount").onclick = () => StegoPay.mountCheckout("#inline", url, cb);
+</script>
+</body>
+</html>
