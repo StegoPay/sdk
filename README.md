@@ -21,7 +21,7 @@ Setting up with an AI coding agent? Point it at `https://api.stegopay.com/agent.
 
 ```ts
 import { StegoPay } from "@stegopay/node";
-const stego = new StegoPay(); // STEGOPAY_API_KEY, STEGOPAY_API_URL
+const stego = new StegoPay(); // reads STEGOPAY_API_KEY
 
 const payment = await stego.payments.create({
   amount_usd: "49.99",

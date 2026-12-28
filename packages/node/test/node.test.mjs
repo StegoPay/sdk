@@ -60,10 +60,18 @@ test("payments.create sends the key and body; errors carry the API detail", asyn
   assert.equal(calls[2].url, "https://api.example.com/v1/payments?status=paid&limit=5");
 });
 
-test("needs a key and a base URL; no domain is assumed", () => {
+test("needs a key; the API URL defaults to api.stegopay.com", async () => {
   delete process.env.STEGOPAY_API_KEY; delete process.env.STEGOPAY_API_URL;
   assert.throws(() => new StegoPay({ baseUrl: "https://x" }), /apiKey/);
-  assert.throws(() => new StegoPay({ apiKey: "k" }), /baseUrl/);
+  const { f, calls } = fakeFetch(() => [200, []]);
+  const first = async (opts) => { await new StegoPay({ apiKey: "k", fetch: f, ...opts }).payments.list(); return calls.at(-1).url; };
+  assert.equal(await first({}), "https://api.stegopay.com/v1/payments");
+  process.env.STEGOPAY_API_URL = "";                       // an empty line in .env counts as unset
+  assert.equal(await first({}), "https://api.stegopay.com/v1/payments");
+  process.env.STEGOPAY_API_URL = "https://env.example";
+  assert.equal(await first({}), "https://env.example/v1/payments");
+  assert.equal(await first({ baseUrl: "https://opt.example" }), "https://opt.example/v1/payments");
+  delete process.env.STEGOPAY_API_URL;
 });
 
 test("errors also carry the engine's {error} message for bad requests", async () => {

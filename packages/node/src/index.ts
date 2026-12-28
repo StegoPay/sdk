@@ -5,7 +5,10 @@
  * `fetch` and WebCrypto. Never use it in a browser: it needs your secret API key.
  */
 
-export const VERSION = "0.1.1";
+export const VERSION = "0.1.2";
+
+/** Used when neither `baseUrl` nor STEGOPAY_API_URL is set. */
+export const DEFAULT_BASE_URL = "https://api.stegopay.com";
 
 export type PaymentStatus =
   | "open" | "pending" | "confirming" | "underpaid_pending" | "underpaid" | "paid" | "paid_late" | "expired";
@@ -82,7 +85,7 @@ export class WebhookVerificationError extends Error {
 export interface StegoPayOptions {
   /** Secret API key (stego_test_… or stego_live_…). Defaults to process.env.STEGOPAY_API_KEY. */
   apiKey?: string;
-  /** API base URL. Defaults to process.env.STEGOPAY_API_URL. */
+  /** API base URL. Defaults to process.env.STEGOPAY_API_URL, then https://api.stegopay.com. */
   baseUrl?: string;
   /** Request timeout in ms (default 15000). */
   timeoutMs?: number;
@@ -101,9 +104,8 @@ export class StegoPay {
 
   constructor(opts: StegoPayOptions = {}) {
     const apiKey = opts.apiKey ?? env("STEGOPAY_API_KEY");
-    const baseUrl = opts.baseUrl ?? env("STEGOPAY_API_URL");
+    const baseUrl = opts.baseUrl || env("STEGOPAY_API_URL") || DEFAULT_BASE_URL;
     if (!apiKey) throw new Error("StegoPay: missing apiKey (or STEGOPAY_API_KEY)");
-    if (!baseUrl) throw new Error("StegoPay: missing baseUrl (or STEGOPAY_API_URL)");
     if (typeof window !== "undefined" && typeof (globalThis as { document?: unknown }).document !== "undefined") {
       throw new Error("StegoPay: @stegopay/node is for servers only; it would expose your secret key in a browser");
     }
