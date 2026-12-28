@@ -11,6 +11,8 @@ wallets only you control; StegoPay never holds your money, so it can't freeze it
 | [`@stegopay/nextjs`](packages/nextjs) | Next.js App Router (and Hono, Remix, SvelteKit, Workers): `Checkout` and `Webhooks` route handlers. |
 | [`@stegopay/express`](packages/express) | Express 4/5: the same `Checkout` and `Webhooks` handlers. |
 | [`stegopay`](python) (PyPI) | Python: create payments, verify webhooks. No deps. |
+| [`github.com/StegoPay/sdk/go`](go) | Go: payments, deposit addresses, signed withdrawals, webhook `http.Handler`. Standard library only. |
+| [`stegopay`](rust) (crates.io) | Rust: the same, async; webhook and withdrawal signing work without the HTTP client. |
 
 Setting up with an AI coding agent? Point it at `https://api.stegopay.com/agent.md`, or install the
 [Claude Code plugin](https://github.com/StegoPay/agent-plugin).
@@ -81,9 +83,11 @@ and can be faked; use them to update the screen, never to ship an order.
 ```bash
 npm install && npm test                   # JS packages
 cd python && PYTHONPATH=. pytest          # Python
+cd go && go test ./...                    # Go
+cd rust && cargo test                     # Rust
 ```
 
-`fixtures/webhook-vectors.json` holds signatures produced by the StegoPay engine; every SDK's tests verify
-against it.
+`fixtures/webhook-vectors.json` and `fixtures/withdrawal-vectors.json` hold signatures produced by the StegoPay
+engine; every SDK's tests check against them.
 
 MIT licensed.
