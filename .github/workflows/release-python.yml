@@ -1,0 +1,21 @@
+# Push a tag like python-v0.1.0 to publish the stegopay package to PyPI (trusted publishing, no token).
+name: release-python
+on:
+  push:
+    tags: ["python-v*"]
+permissions:
+  contents: read
+jobs:
+  pypi:
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install build pytest && cd python && PYTHONPATH=. pytest -q && python -m build
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with: { packages-dir: python/dist }

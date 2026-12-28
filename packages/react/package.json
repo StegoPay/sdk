@@ -3,6 +3,8 @@
   "version": "0.1.0",
   "description": "React hook and component for StegoPay crypto checkout (overlay and inline).",
   "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/StegoPay/sdk.git", "directory": "packages/react" },
+  "publishConfig": { "access": "public" },
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
