@@ -39,3 +39,10 @@ test("readMessage resize and close", () => {
   assert.equal(readMessage(msg({ ...base, type: "resize", height: 1e9 }), exp), null);
   assert.deepEqual(readMessage(msg({ ...base, type: "close" }), exp), { type: "close" });
 });
+
+test("readMessage passes on the frame's look, and drops odd values", () => {
+  const m = { source: "stegopay", v: 1, payment_id: "pay_1", type: "resize", height: 500 };
+  assert.deepEqual(readMessage(msg({ ...m, width: 880, radius: 0, background: "rgb(255, 255, 255)" }), exp),
+    { type: "resize", height: 500, width: 880, radius: 0, background: "rgb(255, 255, 255)" });
+  assert.deepEqual(readMessage(msg({ ...m, width: 9999, radius: "1", background: "url(https://evil.example)" }), exp), { type: "resize", height: 500 });
+});

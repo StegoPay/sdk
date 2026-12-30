@@ -13,6 +13,25 @@ export const DEFAULT_BASE_URL = "https://api.stegopay.com";
 export type PaymentStatus =
   | "open" | "pending" | "confirming" | "underpaid_pending" | "underpaid" | "paid" | "paid_late" | "expired";
 
+/** How the checkout looks. Anything left out comes from the design saved in the dashboard; null means the default. */
+export interface Appearance {
+  /** An https URL of an image. */
+  logo?: string | null;
+  /** Brand colour for buttons, like "#2340c7". */
+  accent?: string | null;
+  /** Page colour, like "#fffdf8". Text and lines adjust so they stay readable. */
+  background?: string | null;
+  /** "auto" follows the customer's device. */
+  theme?: "light" | "dark" | "auto" | null;
+  font?: "inter" | "instrument" | "poppins" | "overpass" | "lora" | "mono" | "system" | null;
+  /** Corner size, 0 to 24. */
+  radius?: number | null;
+  /** The order beside the payment, above it, or "auto". */
+  layout?: "auto" | "split" | "compact" | null;
+  /** The order's background: plain, or the brand colour. */
+  panel?: "plain" | "brand" | null;
+}
+
 export interface CreatePaymentParams {
   /** Price in USD as a string with at most 2 decimals, e.g. "49.99". */
   amount_usd: string;
@@ -24,6 +43,8 @@ export interface CreatePaymentParams {
   metadata?: Record<string, unknown>;
   /** Limit the coins offered, e.g. ["USDT-TRON", "USDC-BASE"]. */
   assets?: string[];
+  /** Change how this payment's checkout looks. */
+  appearance?: Appearance;
 }
 
 export interface Payment {
