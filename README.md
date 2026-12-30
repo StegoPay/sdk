@@ -31,6 +31,9 @@ const payment = await stego.payments.create({
 // return payment.checkout_url to the browser, or redirect to it
 ```
 
+The checkout uses the design you save in the dashboard (Checkout). To change it for one payment, add for example
+`appearance: { accent: "#2340c7", theme: "dark" }`.
+
 ## 2. Show the checkout (browser)
 
 Redirect to `checkout_url`, or keep the customer on your page:

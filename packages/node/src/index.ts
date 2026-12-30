@@ -5,7 +5,7 @@
  * `fetch` and WebCrypto. Never use it in a browser: it needs your secret API key.
  */
 
-export const VERSION = "0.1.2";
+export const VERSION = "0.1.3";
 
 /** Used when neither `baseUrl` nor STEGOPAY_API_URL is set. */
 export const DEFAULT_BASE_URL = "https://api.stegopay.com";
