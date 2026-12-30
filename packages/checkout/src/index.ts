@@ -56,7 +56,7 @@ export function parseCheckoutUrl(checkoutUrl: string, mode: "overlay" | "inline"
 
 export type CheckoutMessage =
   | { type: "status"; status: CheckoutStatus }
-  | { type: "resize"; height: number }
+  | { type: "resize"; height: number; width?: number; radius?: number; background?: string }
   | { type: "close" };
 
 /**
@@ -69,7 +69,13 @@ export function readMessage(ev: { origin: string; source: unknown; data: unknown
   const d = ev.data as Record<string, unknown> | null;
   if (!d || typeof d !== "object" || d.source !== "stegopay" || d.v !== 1 || d.payment_id !== expected.paymentId) return null;
   if (d.type === "status" && typeof d.status === "string" && STATUSES.has(d.status)) return { type: "status", status: d.status as CheckoutStatus };
-  if (d.type === "resize" && typeof d.height === "number" && d.height > 0 && d.height < 10000) return { type: "resize", height: d.height };
+  if (d.type === "resize" && typeof d.height === "number" && d.height > 0 && d.height < 10000) {
+    // the pop-up frame's shape and colour, from the merchant's look; absent or odd values are left out
+    const between = (v: unknown, min: number, max: number) => (typeof v === "number" && v >= min && v <= max ? v : undefined);
+    const width = between(d.width, 320, 1000), radius = between(d.radius, 0, 40);
+    const background = typeof d.background === "string" && /^rgb\(\d{1,3}, \d{1,3}, \d{1,3}\)$/.test(d.background) ? d.background : undefined;
+    return { type: "resize", height: d.height, ...(width && { width }), ...(radius !== undefined && { radius }), ...(background && { background }) };
+  }
   if (d.type === "close") return { type: "close" };
   return null;
 }
@@ -105,12 +111,20 @@ function ensureStyle() {
   const s = document.createElement("style");
   s.id = STYLE_ID;
   s.textContent = `
-.stegopay-backdrop{position:fixed;inset:0;z-index:2147483646;background:rgba(15,46,45,.55);display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;transition:opacity .15s ease}
+.stegopay-backdrop{position:fixed;inset:0;z-index:2147483646;background:rgba(8,18,20,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;transition:opacity .22s ease}
 .stegopay-backdrop.on{opacity:1}
-.stegopay-frame{width:100%;max-width:440px;max-height:calc(100vh - 32px);overflow:auto;border-radius:18px;background:#fff;box-shadow:0 20px 60px rgba(15,46,45,.35);transform:translateY(8px);transition:transform .15s ease}
+.stegopay-frame{position:relative;width:100%;max-width:432px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;border-radius:var(--r,20px);background:#fff;box-shadow:0 24px 70px rgba(8,18,20,.32);transform:translateY(18px) scale(.975);transition:transform .34s cubic-bezier(.22,.8,.24,1),max-width .32s cubic-bezier(.22,.8,.24,1)}
+.stegopay-frame:not(.ready){background:transparent;box-shadow:none}
 .stegopay-backdrop.on .stegopay-frame{transform:none}
-@media (max-width:480px){.stegopay-backdrop{padding:0;align-items:flex-end}.stegopay-frame{max-width:none;border-radius:18px 18px 0 0;max-height:92vh}}
-@media (prefers-reduced-motion:reduce){.stegopay-backdrop,.stegopay-frame{transition:none}}`;
+.stegopay-backdrop.off{opacity:0;pointer-events:none;transition-duration:.16s}
+.stegopay-backdrop.off .stegopay-frame{transform:translateY(8px) scale(.985);transition-duration:.16s}
+.stegopay-frame iframe{opacity:0;transition:height .32s cubic-bezier(.22,.8,.24,1),opacity .2s ease}
+.stegopay-frame.ready iframe{opacity:1}
+.stegopay-frame::before{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;animation:stegopay-spin .8s linear infinite}
+.stegopay-frame.ready::before{display:none}
+@keyframes stegopay-spin{to{transform:rotate(360deg)}}
+@media (max-width:480px){.stegopay-backdrop{padding:0;align-items:flex-end}.stegopay-frame{max-width:none;border-radius:var(--r,20px) var(--r,20px) 0 0;max-height:94vh;max-height:94dvh;transform:translateY(100%)}.stegopay-backdrop.off .stegopay-frame{transform:translateY(100%)}}
+@media (prefers-reduced-motion:reduce){.stegopay-backdrop,.stegopay-frame,.stegopay-frame iframe{transition:none!important}}`;
   document.head.appendChild(s);
 }
 
@@ -126,7 +140,9 @@ export function openCheckout(checkoutUrl: string, cb: CheckoutCallbacks = {}): C
   const box = document.createElement("div");
   box.className = "stegopay-frame";
   const iframe = makeIframe(p.embedUrl, "Pay with crypto");
-  iframe.style.height = "560px";
+  iframe.style.height = "520px";
+  // a frame whose color-scheme differs from the page's gets an opaque white backing in some browsers
+  iframe.style.colorScheme = "normal";
   box.appendChild(iframe);
   backdrop.appendChild(box);
 
@@ -138,16 +154,26 @@ export function openCheckout(checkoutUrl: string, cb: CheckoutCallbacks = {}): C
     closed = true;
     stop();
     document.removeEventListener("keydown", onKey);
-    backdrop.remove();
+    backdrop.classList.remove("on");
+    backdrop.classList.add("off");
+    setTimeout(() => backdrop.remove(), 180);
     document.body.style.overflow = prevOverflow;
     prevFocus?.focus?.();
     if (byUser) cb.onClose?.();
   };
   const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") close(true); };
   const stop = listen(p, iframe, cb, (m) => {
-    if (m.type === "resize") iframe.style.height = `${m.height}px`;
+    if (m.type === "resize") {
+      iframe.style.height = `${m.height}px`;
+      if (m.width) box.style.maxWidth = `${m.width}px`;
+      if (m.radius !== undefined) box.style.setProperty("--r", `${m.radius}px`);
+      if (m.background) box.style.background = m.background;
+    }
+    box.classList.add("ready"); // the first message means the checkout has drawn itself
     if (m.type === "close") close(true);
   });
+  // whatever happens to the messages, never leave a blank box: an error page in the frame should be visible
+  iframe.addEventListener("load", () => setTimeout(() => box.classList.add("ready"), 1500));
   backdrop.addEventListener("click", (e) => { if (e.target === backdrop) close(true); });
   document.addEventListener("keydown", onKey);
   document.body.style.overflow = "hidden";
@@ -164,6 +190,8 @@ export function mountCheckout(target: string | Element, checkoutUrl: string, cb:
   const p = parseCheckoutUrl(checkoutUrl, "inline");
   const iframe = makeIframe(p.embedUrl, "Pay with crypto");
   iframe.style.height = "520px";
+  iframe.style.colorScheme = "normal";
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) iframe.style.transition = "height .32s cubic-bezier(.22,.8,.24,1)";
   const stop = listen(p, iframe, cb, (m) => { if (m.type === "resize") iframe.style.height = `${m.height}px`; });
   el.appendChild(iframe);
   let closed = false;
