@@ -68,6 +68,44 @@ export interface Payment {
   expires_at: string | null;
   paid_at: string | null;
   created_at: string | null;
+  /** Set when the customer is paying in another coin through a swap. */
+  swap?: SwapInfo | null;
+}
+
+/** The same for every swap service. Fulfil only on payment.paid, never on a swap state. */
+export type SwapState = "awaiting_deposit" | "swapping" | "delivered" | "refunded" | "failed";
+
+export interface SwapInfo {
+  from_symbol: string;
+  from_network: string;
+  /** Decimal (not base units): what the customer was asked to send. */
+  from_amount: string | null;
+  /** `near-intents`, or `swapkit:<route>` such as `swapkit:chainflip`. */
+  provider: string;
+  /** The swap service's own word, for support. */
+  status: string;
+  state: SwapState;
+}
+
+/** On payment.* events when the payment's coin came through a swap. */
+export interface PaidWith {
+  asset: string | null;
+  symbol: string;
+  network: string;
+  network_name: string;
+  amount: string | null;
+  via: "swap";
+  provider: string;
+}
+
+/** payment.swap_started, payment.swap_refunded, payment.swap_failed: information only. */
+export interface SwapEventData {
+  payment_id: string;
+  order_id: string | null;
+  /** The payment's status, not the swap's. */
+  status: PaymentStatus;
+  metadata: Record<string, unknown> | null;
+  swap: SwapInfo & { refunded: string | null };
 }
 
 export interface WebhookEvent<T = unknown> {
@@ -87,6 +125,8 @@ export interface PaymentEventData {
   received: string;
   overpaid: string;
   metadata: Record<string, unknown> | null;
+  /** Only when the customer paid in another coin through a swap. */
+  paid_with?: PaidWith;
 }
 
 export class StegoPayError extends Error {

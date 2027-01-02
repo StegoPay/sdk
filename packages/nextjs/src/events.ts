@@ -1,4 +1,4 @@
-import type { PaymentEventData, WebhookEvent } from "@stegopay/node";
+import type { PaymentEventData, SwapEventData, WebhookEvent } from "@stegopay/node";
 
 type Handler<T = unknown> = (event: WebhookEvent<T>) => unknown | Promise<unknown>;
 
@@ -9,6 +9,8 @@ export interface WebhookHandlers {
   onPaymentConfirming?: Handler<PaymentEventData>;
   onPaymentUnderpaid?: Handler<PaymentEventData>;
   onPaymentExpired?: Handler<PaymentEventData>;
+  /** `payment.swap_started`, `payment.swap_refunded` and `payment.swap_failed`: information only, never fulfil here. */
+  onPaymentSwap?: Handler<SwapEventData>;
   onDepositDetected?: Handler;
   onDepositConfirmed?: Handler;
   onDepositReorged?: Handler;
@@ -25,6 +27,9 @@ const ROUTES: Record<string, keyof WebhookHandlers> = {
   "payment.confirming": "onPaymentConfirming",
   "payment.underpaid": "onPaymentUnderpaid",
   "payment.expired": "onPaymentExpired",
+  "payment.swap_started": "onPaymentSwap",
+  "payment.swap_refunded": "onPaymentSwap",
+  "payment.swap_failed": "onPaymentSwap",
   "deposit.detected": "onDepositDetected",
   "deposit.confirmed": "onDepositConfirmed",
   "deposit.reorged": "onDepositReorged",
