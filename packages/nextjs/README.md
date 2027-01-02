@@ -40,6 +40,7 @@ The signature and timestamp are checked on the raw body before any handler runs.
 a handler that throws gives 500 so StegoPay retries. Events can repeat: make handlers idempotent.
 
 Handlers: `onPaymentPaid` (paid and paid_late), `onPaymentConfirming`, `onPaymentUnderpaid`, `onPaymentExpired`,
+`onPaymentSwap` (swap started, refunded or failed: information only, when the customer pays in another coin),
 `onDepositDetected`, `onDepositConfirmed`, `onDepositReorged`, `onWithdrawalConfirmed`, `onWithdrawalFailed`
 (failed and refused), `onEvent` (every event).
 

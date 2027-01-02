@@ -109,3 +109,20 @@ test("events.ts is the same file in @stegopay/express and @stegopay/nextjs", () 
   const b = readFileSync(new URL("../../nextjs/src/events.ts", import.meta.url), "utf8");
   assert.equal(a, b);
 });
+
+test("the three payment.swap_* events go to onPaymentSwap, then onEvent; payment.paid never does", async () => {
+  const { dispatch } = await import("../dist/events.js");
+  const seen = [];
+  const h = { onPaymentSwap: (e) => { seen.push(`swap:${e.type}:${e.data.swap.state}`); },
+              onPaymentPaid: (e) => { seen.push(`paid:${e.type}`); }, onEvent: (e) => { seen.push(`any:${e.type}`); } };
+  const ev = (type, state) => ({ event_id: "e", type, created_at: "", data: { payment_id: "pay_1", order_id: "o1",
+    status: "pending", metadata: null, swap: { from_symbol: "BTC", from_network: "btc", from_amount: "0.001",
+      provider: "swapkit:chainflip", status: "x", state, refunded: null } } });
+  await dispatch(ev("payment.swap_started", "swapping"), h);
+  await dispatch(ev("payment.swap_refunded", "refunded"), h);
+  await dispatch(ev("payment.swap_failed", "failed"), h);
+  await dispatch({ event_id: "p", type: "payment.paid", created_at: "", data: {} }, h);
+  assert.deepEqual(seen, ["swap:payment.swap_started:swapping", "any:payment.swap_started",
+    "swap:payment.swap_refunded:refunded", "any:payment.swap_refunded", "swap:payment.swap_failed:failed",
+    "any:payment.swap_failed", "paid:payment.paid", "any:payment.paid"]);
+});
